@@ -8,8 +8,8 @@ import { useDemo } from '@/demo/store';
 const tabs: { href: Href; path: string; label: string }[] = [
   { href: '/demo/client', path: '/demo/client', label: 'Today' },
   { href: '/demo/client/workouts', path: '/demo/client/workouts', label: 'Workouts' },
-  { href: '/demo/client/nutrition', path: '/demo/client/nutrition', label: 'Food' },
-  { href: '/demo/client/leaderboard', path: '/demo/client/leaderboard', label: 'Steps' },
+  { href: '/demo/client/nutrition', path: '/demo/client/nutrition', label: 'Meals' },
+  { href: '/demo/client/leaderboard', path: '/demo/client/leaderboard', label: 'Leaderboard' },
   { href: '/demo/client/profile', path: '/demo/client/profile', label: 'Profile' },
 ];
 
@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   tab: { flex: 1, alignItems: 'center' },
-  pill: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999 },
+  pill: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 999 },
   pillOn: { backgroundColor: colors.lime },
-  label: { fontFamily: fonts.semibold, fontSize: 13, color: colors.muted },
+  label: { fontFamily: fonts.semibold, fontSize: 12, color: colors.muted },
   labelOn: { color: colors.ink, fontFamily: fonts.bold },
 });
