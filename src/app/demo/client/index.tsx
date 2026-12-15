@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts } from '@/content/brand';
 import { daysBetween, formatAgo, formatDay, todayIST, weekDays } from '@/demo/dates';
@@ -22,11 +23,13 @@ export default function ClientToday() {
 
   return (
     <DemoScreen eyebrow={formatDay(today)} title={`Hello, ${viewer.name.split(' ')[0]}`}>
-      <ImageBackground
-        source={require('@/assets/images/jeet.jpg')}
-        resizeMode="cover"
-        imageStyle={{ borderRadius: 6 }}
-        style={styles.hero}>
+      <View style={styles.hero}>
+        <Image
+          source={require('@/assets/images/jeet.jpg')}
+          contentFit="cover"
+          contentPosition="top"
+          style={StyleSheet.absoluteFill}
+        />
         <View style={styles.heroShade}>
           <Label style={{ color: '#E9E6DF' }}>Your 90-day plan</Label>
           <Text style={styles.heroTitle}>
@@ -37,7 +40,7 @@ export default function ClientToday() {
           </View>
           <Text style={styles.heroMeta}>Day {day} · coached by FitWithJeet</Text>
         </View>
-      </ImageBackground>
+      </View>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <DemoButton title="Log workout" onPress={() => router.replace('/demo/client/workouts')} style={{ flex: 1 }} />
