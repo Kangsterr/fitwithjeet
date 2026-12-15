@@ -35,7 +35,7 @@ export default function DemoPicker() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>{brand.name} · Demo</Text>
         <Text style={styles.title}>
-          Pick a <Text style={styles.highlight}> role </Text> to explore
+          Pick a <Text style={styles.highlight}>role</Text> to explore
         </Text>
         <Small>
           Sample data for 3 coaches and 12 clients. Health app sync is simulated. Changes you make
@@ -52,12 +52,12 @@ export default function DemoPicker() {
                   signInAs(l.id);
                   router.push(l.href);
                 }}
-                style={({ pressed }) => [styles.card, l.role === 'Client' && styles.cardLime, pressed && { opacity: 0.8 }]}>
-                <Avatar name={person.name} size={48} lime={l.role !== 'Client'} />
+                style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}>
+                <Avatar name={person.name} size={48} lime={l.role === 'Client'} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.role}>{l.role}</Text>
                   <Text style={styles.name}>{person.name}</Text>
-                  <Small style={{ color: l.role === 'Client' ? colors.ink : colors.muted }}>{l.blurb}</Small>
+                  <Small>{l.blurb}</Small>
                 </View>
                 <Text style={styles.chev}>›</Text>
               </Pressable>
@@ -75,22 +75,19 @@ export default function DemoPicker() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { padding: 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  eyebrow: { fontFamily: fonts.semibold, fontSize: 13, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.muted, marginTop: 24 },
-  title: { fontFamily: fonts.extrabold, fontSize: 36, lineHeight: 46, color: colors.ink, letterSpacing: -0.5 },
+  eyebrow: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1.8, textTransform: 'uppercase', color: colors.muted, marginTop: 24 },
+  title: { fontFamily: fonts.light, fontSize: 36, lineHeight: 44, color: colors.ink, letterSpacing: -1 },
   highlight: { backgroundColor: colors.lime },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     backgroundColor: colors.white,
-    borderRadius: 24,
+    borderRadius: 6,
     padding: 18,
-    borderWidth: 1,
-    borderColor: colors.line,
   },
-  cardLime: { backgroundColor: colors.lime, borderColor: colors.lime },
-  role: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', color: colors.ink },
-  name: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.ink },
-  chev: { fontFamily: fonts.bold, fontSize: 26, color: colors.ink },
+  role: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1.8, textTransform: 'uppercase', color: colors.ink },
+  name: { fontFamily: fonts.regular, fontSize: 20, color: colors.ink, letterSpacing: -0.3 },
+  chev: { fontFamily: fonts.light, fontSize: 28, color: colors.ink },
   link: { fontFamily: fonts.semibold, fontSize: 14, color: colors.muted, textAlign: 'center', textDecorationLine: 'underline' },
 });
