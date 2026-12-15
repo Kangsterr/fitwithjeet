@@ -25,6 +25,7 @@ export default function Welcome() {
           variant="ghost"
           onPress={() => router.push('/sign-in')}
         />
+        <Button title="Explore the demo" variant="secondary" onPress={() => router.push('/demo')} />
         <Body muted style={styles.footer}>
           Coaching by {brand.coach}, MNU certified nutritionist
         </Body>

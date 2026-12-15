@@ -51,6 +51,8 @@ function RootNavigator() {
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
+      {/* Clickable demo with seed data, open to everyone. */}
+      <Stack.Screen name="demo" />
     </Stack>
   );
 }

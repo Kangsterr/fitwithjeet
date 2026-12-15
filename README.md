@@ -8,6 +8,32 @@ phase 2; the Steps tab is a placeholder for it.
 Brand colours, fonts (Manrope) and Jeet's links match the website and live in
 `src/content/brand.ts`.
 
+## Clickable demo (Client, Coach, Admin)
+
+`/demo` is a working demo of the full product with seed data: 3 coaches,
+12 clients and 6 weeks of workouts, meals and steps. It needs no Supabase
+project and no sign-in, and resets on reload. Open it from **Explore the demo**
+on the welcome screen, or run `npx expo start --web` and go to `/demo`.
+
+- **Client**: Today (steps, calories burned/eaten, net balance, week and 30-day
+  trends, coach feedback), Workouts (searchable exercise library by muscle group,
+  sets/reps/kg per day, weekly view, history), Food (breakfast/lunch/dinner/snacks
+  from an Indian food list with calories and macros, daily total vs target),
+  Steps leaderboard, Profile (targets, health app connections, DPDP consent).
+- **Coach**: client list with status, adherence and unread messages; open a
+  client to see activity, workouts, food and notes, and leave feedback.
+- **Admin**: every coach with engagement metrics (active clients, reviews,
+  median reply time, adherence, 4-week retention), their clients, and any
+  client's data.
+
+Code: `src/demo/` (seed data, store, shared views) and `src/app/demo/` (routes).
+Health sync is simulated; the real integrations are planned in the
+"services, integrations and blockers" write-up.
+
+`supabase/migrations/20261215000000_roles_and_logs.sql` is the matching schema:
+roles, admin → coach → client, logs, notes, review events, consents and the
+leaderboard, all with row-level security. It is not applied anywhere yet.
+
 ## 1. Set up Supabase (one time, about 10 minutes)
 
 1. Create a free project at https://supabase.com (region close to Jeet's clients).
