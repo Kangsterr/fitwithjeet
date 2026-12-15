@@ -1,6 +1,7 @@
 // Demo building blocks. Visual direction: calm and editorial (after the
 // reference app): light, large type; flat warm neutrals; square buttons;
 // hairline dividers; lime only as a small accent. Colours stay FitWithJeet's.
+import { Image, type ImageContentPosition, type ImageSource } from 'expo-image';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
@@ -490,6 +491,12 @@ export const fmt = {
 };
 
 const s = StyleSheet.create({
+  photoHeader: { height: 240, borderRadius: 6, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: '#2A2A2A' },
+  photoShade: {
+    padding: 20,
+    gap: 6,
+    backgroundColor: 'rgba(18,18,18,0.42)',
+  },
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { padding: 22, gap: 18, paddingBottom: 48, width: '100%', maxWidth: 720, alignSelf: 'center' },
   roleBar: {
@@ -576,3 +583,26 @@ const s = StyleSheet.create({
   sheetTitle: { fontFamily: fonts.light, fontSize: 26, color: colors.ink, letterSpacing: -0.6 },
   sheetClose: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
 });
+
+/** Full-width photo banner with the screen title over a bottom shade. */
+export function PhotoHeader({
+  source,
+  eyebrow,
+  title,
+  position = 'center',
+}: {
+  source: ImageSource;
+  eyebrow: string;
+  title: string;
+  position?: ImageContentPosition;
+}) {
+  return (
+    <View style={s.photoHeader}>
+      <Image source={source} contentFit="cover" contentPosition={position} style={StyleSheet.absoluteFill} />
+      <View style={s.photoShade}>
+        <Label style={{ color: '#E9E6DF' }}>{eyebrow}</Label>
+        <Text style={[s.title, { color: colors.white }]}>{title}</Text>
+      </View>
+    </View>
+  );
+}

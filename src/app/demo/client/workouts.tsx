@@ -1,12 +1,13 @@
 import { useDemo } from '@/demo/store';
-import { DemoScreen } from '@/demo/ui';
+import { DemoScreen, PhotoHeader } from '@/demo/ui';
 import { WorkoutsView } from '@/demo/views/workouts';
 
 export default function ClientWorkouts() {
   const { viewer } = useDemo();
   if (!viewer) return null;
   return (
-    <DemoScreen eyebrow="Training" title="Workouts">
+    <DemoScreen>
+      <PhotoHeader source={require('@/assets/images/hero-gym.jpg')} eyebrow="Training" title="Workouts" />
       <WorkoutsView clientId={viewer.id} editable />
     </DemoScreen>
   );
