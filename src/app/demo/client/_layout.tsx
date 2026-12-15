@@ -60,6 +60,6 @@ const styles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', gap: 10, paddingBottom: 4 },
   indicator: { height: 2, width: 22, backgroundColor: 'transparent' },
   indicatorOn: { backgroundColor: colors.ink },
-  label: { fontFamily: fonts.medium, fontSize: 10, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.muted },
+  label: { fontFamily: fonts.medium, fontSize: 9.5, letterSpacing: 0.2, textTransform: 'uppercase', color: colors.muted },
   labelOn: { color: colors.ink, fontFamily: fonts.bold },
 });
