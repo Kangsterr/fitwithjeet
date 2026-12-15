@@ -35,9 +35,10 @@ export default function ClientTabs() {
               accessibilityState={{ selected: focused }}
               onPress={() => !focused && router.replace(t.href)}
               style={styles.tab}>
-              <View style={[styles.pill, focused && styles.pillOn]}>
-                <Text style={[styles.label, focused && styles.labelOn]}>{t.label}</Text>
-              </View>
+              <View style={[styles.indicator, focused && styles.indicatorOn]} />
+              <Text style={[styles.label, focused && styles.labelOn]} numberOfLines={1}>
+                {t.label}
+              </Text>
             </Pressable>
           );
         })}
@@ -51,15 +52,14 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   bar: {
     flexDirection: 'row',
-    backgroundColor: colors.white,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    paddingTop: 10,
-    paddingHorizontal: 8,
+    backgroundColor: colors.paper,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#C9C5BC',
+    paddingHorizontal: 2,
   },
-  tab: { flex: 1, alignItems: 'center' },
-  pill: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 999 },
-  pillOn: { backgroundColor: colors.lime },
-  label: { fontFamily: fonts.semibold, fontSize: 12, color: colors.muted },
+  tab: { flex: 1, alignItems: 'center', gap: 10, paddingBottom: 4 },
+  indicator: { height: 2, width: 22, backgroundColor: 'transparent' },
+  indicatorOn: { backgroundColor: colors.ink },
+  label: { fontFamily: fonts.medium, fontSize: 10, letterSpacing: 0.5, textTransform: 'uppercase', color: colors.muted },
   labelOn: { color: colors.ink, fontFamily: fonts.bold },
 });

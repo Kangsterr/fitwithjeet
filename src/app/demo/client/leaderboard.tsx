@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '@/content/brand';
 import { formatRange, lastNDays, startOfWeek, todayIST, weekDays } from '@/demo/dates';
 import { displayName, leaderboard, useDemo } from '@/demo/store';
-import { Avatar, DemoScreen, fmt, Panel, Segmented, Small, Strong } from '@/demo/ui';
+import { Avatar, DemoScreen, fmt, Label, Panel, Progress, Segmented, Small } from '@/demo/ui';
 
 type Range = 'today' | 'week' | 'month';
 
@@ -21,82 +21,81 @@ export default function Leaderboard() {
         : lastNDays(30, today);
   const rows = leaderboard(data, days);
   const me = rows.find((r) => r.client.id === viewer.id);
-  const top = rows.slice(0, 3);
+  const top = rows[0]?.steps ?? 1;
   const caption =
-    range === 'today' ? 'Today so far' : range === 'week' ? `This week, ${formatRange(startOfWeek(today), today)}` : 'Last 30 days';
+    range === 'today' ? 'Today so far' : range === 'week' ? formatRange(startOfWeek(today), today) : 'Last 30 days';
 
   return (
-    <DemoScreen eyebrow="Community" title="Step leaderboard">
+    <DemoScreen eyebrow="Community" title="Leaderboard">
       <Segmented
         options={[
           { id: 'today', label: 'Today' },
-          { id: 'week', label: 'Week' },
+          { id: 'week', label: 'This week' },
           { id: 'month', label: '30 days' },
         ]}
         value={range}
         onChange={setRange}
       />
-      <Small>{caption} · all FitWithJeet clients who opted in</Small>
-
-      <View style={styles.podium}>
-        {[top[1], top[0], top[2]].map((r, i) =>
-          r ? (
-            <View key={r.client.id} style={[styles.podiumCol, i === 1 && { marginTop: 0 }]}>
-              <Avatar name={r.client.name} size={i === 1 ? 56 : 44} lime={i === 1} />
-              <Text style={styles.podiumName} numberOfLines={1}>
-                {displayName(r.client)}
-              </Text>
-              <Text style={styles.podiumSteps}>{fmt.k(r.steps)}</Text>
-              <View style={[styles.block, { height: i === 1 ? 72 : i === 0 ? 52 : 40 }, i === 1 && { backgroundColor: colors.lime }]}>
-                <Text style={styles.blockRank}>{r.rank}</Text>
-              </View>
-            </View>
-          ) : null,
-        )}
-      </View>
 
       {me && (
-        <Panel accent style={styles.meRow}>
-          <Text style={styles.rank}>#{me.rank}</Text>
-          <View style={{ flex: 1 }}>
-            <Strong>You</Strong>
-            <Small style={{ color: colors.ink }}>
-              {me.rank > 1 ? `${fmt.n(rows[me.rank - 2].steps - me.steps)} steps behind #${me.rank - 1}` : 'Leading the board!'}
-            </Small>
+        <Panel accent style={{ gap: 6 }}>
+          <Label>Your rank · {caption}</Label>
+          <View style={styles.meRow}>
+            <Text style={styles.meRank}>{String(me.rank).padStart(2, '0')}</Text>
+            <View style={{ flex: 1, gap: 2, paddingBottom: 12 }}>
+              <Text style={styles.meSteps}>{fmt.n(me.steps)} steps</Text>
+              <Small>
+                {me.rank > 1
+                  ? `${fmt.n(rows[me.rank - 2].steps - me.steps)} behind #${me.rank - 1}`
+                  : 'You are leading.'}
+              </Small>
+            </View>
           </View>
-          <Strong>{fmt.n(me.steps)}</Strong>
         </Panel>
       )}
 
-      <Panel style={{ gap: 0, paddingVertical: 6 }}>
-        {rows.map((r) => (
-          <View key={r.client.id} style={[styles.row, r.client.id === viewer.id && { backgroundColor: '#F7FBE6' }]}>
-            <Text style={styles.rankSmall}>{r.rank}</Text>
-            <Avatar name={r.client.name} size={32} lime={r.client.id === viewer.id} />
-            <Text style={styles.name}>{r.client.id === viewer.id ? 'You' : displayName(r.client)}</Text>
-            <Text style={styles.steps}>{fmt.n(r.steps)}</Text>
-          </View>
-        ))}
-      </Panel>
+      <View>
+        {rows.map((r) => {
+          const mine = r.client.id === viewer.id;
+          return (
+            <View key={r.client.id} style={styles.row}>
+              <Text style={[styles.rank, r.rank <= 3 && { color: colors.ink }]}>{String(r.rank).padStart(2, '0')}</Text>
+              <Avatar name={r.client.name} size={34} lime={mine} />
+              <View style={{ flex: 1, gap: 6 }}>
+                <View style={styles.between}>
+                  <Text style={[styles.name, mine && { fontFamily: fonts.semibold }]}>
+                    {mine ? 'You' : displayName(r.client)}
+                  </Text>
+                  <Text style={styles.steps}>{fmt.n(r.steps)}</Text>
+                </View>
+                <Progress value={r.steps} max={top} height={2} color={mine ? colors.lime : colors.ink} />
+              </View>
+            </View>
+          );
+        })}
+      </View>
       <Small>
-        Only first names and last initials are shown. You can hide yourself from the board in
-        Profile.
+        Steps sync from Health Connect or Apple Health. Only first names and last initials are
+        shown, and you can leave the board in Profile.
       </Small>
     </DemoScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  podium: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 8 },
-  podiumCol: { flex: 1, alignItems: 'center', gap: 4, marginTop: 20 },
-  podiumName: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
-  podiumSteps: { fontFamily: fonts.extrabold, fontSize: 16, color: colors.ink },
-  block: { width: '100%', backgroundColor: colors.white, borderRadius: 14, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  blockRank: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.ink },
-  meRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rank: { fontFamily: fonts.extrabold, fontSize: 26, color: colors.ink },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 12 },
-  rankSmall: { width: 22, fontFamily: fonts.bold, fontSize: 14, color: colors.muted, textAlign: 'center' },
-  name: { flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  steps: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  meRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 14 },
+  meRank: { fontFamily: fonts.light, fontSize: 72, lineHeight: 78, color: colors.ink, letterSpacing: -3 },
+  meSteps: { fontFamily: fonts.regular, fontSize: 18, color: colors.ink },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#D5D2CA',
+  },
+  rank: { width: 26, fontFamily: fonts.light, fontSize: 18, color: colors.muted },
+  name: { fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
+  steps: { fontFamily: fonts.light, fontSize: 18, color: colors.ink },
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
 });

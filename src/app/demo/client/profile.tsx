@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { colors, fonts } from '@/content/brand';
 import type { HealthSource } from '@/demo/seed';
 import { useDemo, usePerson } from '@/demo/store';
-import { Avatar, Chip, DemoScreen, fmt, Panel, Row, SectionTitle, Small, Strong } from '@/demo/ui';
+import { Avatar, Chip, DemoScreen, fmt, Label, Panel, Row, SectionTitle, Small, Strong } from '@/demo/ui';
 import { Stepper } from '@/demo/views/workouts';
 
 const integrations: { id: string; name: string; detail: string; platform: string; status: 'ready' | 'later' }[] = [
@@ -115,8 +115,8 @@ export default function Profile() {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.fact}>
-      <Small style={{ fontSize: 11 }}>{label}</Small>
-      <Strong>{value}</Strong>
+      <Label style={{ fontSize: 10 }}>{label}</Label>
+      <Text style={{ fontFamily: fonts.light, fontSize: 20, color: colors.ink }}>{value}</Text>
     </View>
   );
 }
@@ -128,17 +128,17 @@ function Toggle({ label, sub, value, onChange }: { label: string; sub: string; v
         <Strong>{label}</Strong>
         <Small>{sub}</Small>
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.ink, false: colors.line }} thumbColor={value ? colors.lime : colors.white} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.ink, false: colors.line }} thumbColor={colors.white} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  name: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.ink },
+  name: { fontFamily: fonts.light, fontSize: 26, color: colors.ink, letterSpacing: -0.6 },
   facts: { flexDirection: 'row', gap: 8 },
-  fact: { flex: 1, backgroundColor: colors.paper, borderRadius: 14, padding: 10, gap: 2 },
-  connect: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.ink },
+  fact: { flex: 1, backgroundColor: colors.paper, borderRadius: 4, padding: 12, gap: 4 },
+  connect: { borderRadius: 2, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: colors.ink },
   connectOn: { backgroundColor: colors.lime },
-  connectText: { fontFamily: fonts.bold, fontSize: 13, color: colors.white },
+  connectText: { fontFamily: fonts.medium, fontSize: 13, color: colors.white },
 });

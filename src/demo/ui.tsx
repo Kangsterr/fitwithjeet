@@ -1,4 +1,6 @@
-// Demo building blocks on top of the shared design system (src/components/ui).
+// Demo building blocks. Visual direction: calm and editorial (after the
+// reference app): light, large type; flat warm neutrals; square buttons;
+// hairline dividers; lime only as a small accent. Colours stay FitWithJeet's.
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
@@ -8,6 +10,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,14 +20,17 @@ import { colors, fonts } from '@/content/brand';
 import { useDemo } from './store';
 
 export const tone = {
-  good: '#2E7D32',
-  goodBg: '#E6F4E1',
+  good: '#2E6B34',
+  goodBg: '#E8F0E2',
   warn: '#8A5A00',
-  warnBg: '#FFF1CC',
+  warnBg: '#F6ECD6',
   bad: colors.danger,
-  badBg: '#FDECEA',
-  soft: '#EFEDE6',
+  badBg: '#F7E6E3',
+  soft: '#ECE9E2', // warm stone, for tracks and tonal blocks
+  stone: '#E4E0D7',
 };
+
+export const radius = 6;
 
 export function DemoScreen({
   children,
@@ -45,13 +51,13 @@ export function DemoScreen({
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         {(title || back) && (
           <View style={s.titleRow}>
-            <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ flex: 1, gap: 8 }}>
               {back && (
                 <Pressable onPress={() => router.back()} hitSlop={10}>
-                  <Text style={s.back}>‹ Back</Text>
+                  <Text style={s.back}>‹  Back</Text>
                 </Pressable>
               )}
-              {eyebrow && <Text style={s.eyebrow}>{eyebrow}</Text>}
+              {eyebrow && <Label>{eyebrow}</Label>}
               {title && <Text style={s.title}>{title}</Text>}
             </View>
             {right}
@@ -71,11 +77,9 @@ function RoleBar() {
   const label = viewer.role === 'client' ? 'Client' : viewer.role === 'coach' ? 'Coach' : 'Admin';
   return (
     <View style={s.roleBar}>
-      <View style={s.roleBadge}>
-        <Text style={s.roleBadgeText}>DEMO · {label}</Text>
-      </View>
+      <Text style={s.wordmark}>FITWITHJEET</Text>
       <Text style={s.roleName} numberOfLines={1}>
-        {viewer.name}
+        Demo · {label}
       </Text>
       <Pressable
         onPress={() => {
@@ -87,6 +91,10 @@ function RoleBar() {
       </Pressable>
     </View>
   );
+}
+
+export function Label({ children, style }: { children: ReactNode; style?: TextStyle }) {
+  return <Text style={[s.label, style]}>{children}</Text>;
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
@@ -114,6 +122,26 @@ export function Panel({
   );
 }
 
+// A big, light number with a small unit, the main data style of the demo.
+export function BigNumber({
+  value,
+  unit,
+  size = 52,
+  color = colors.ink,
+}: {
+  value: string;
+  unit?: string;
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <Text style={[s.big, { fontSize: size, lineHeight: size * 1.1, color }]}>
+      {value}
+      {unit ? <Text style={[s.bigUnit, { color }]}> {unit}</Text> : null}
+    </Text>
+  );
+}
+
 export function Stat({
   label,
   value,
@@ -131,14 +159,11 @@ export function Stat({
 }) {
   return (
     <View style={[s.stat, dark && s.panelDark, style]}>
-      <Text style={[s.statLabel, dark && { color: '#BDBDB6' }]} numberOfLines={1}>
+      <Text style={[s.label, dark && { color: '#B9B6AE' }]} numberOfLines={1}>
         {label}
       </Text>
-      <Text style={[s.statValue, dark && { color: colors.white }]}>
-        {value}
-        {unit ? <Text style={[s.statUnit, dark && { color: '#BDBDB6' }]}> {unit}</Text> : null}
-      </Text>
-      {sub ? <Text style={[s.statSub, dark && { color: '#BDBDB6' }]}>{sub}</Text> : null}
+      <BigNumber value={value} unit={unit} size={30} color={dark ? colors.white : colors.ink} />
+      {sub ? <Text style={[s.statSub, dark && { color: '#B9B6AE' }]}>{sub}</Text> : null}
     </View>
   );
 }
@@ -148,7 +173,7 @@ export function Progress({
   max,
   color = colors.ink,
   track = tone.soft,
-  height = 10,
+  height = 4,
 }: {
   value: number;
   max: number;
@@ -164,13 +189,13 @@ export function Progress({
   );
 }
 
-// Simple bar chart drawn with Views, so it renders the same on iOS, Android and web.
+// Slim bar chart drawn with Views, so it renders the same on iOS, Android and web.
 export function Bars({
   values,
   labels,
   target,
   highlightLast = true,
-  height = 120,
+  height = 110,
   format = (v) => String(v),
   color = colors.ink,
 }: {
@@ -189,7 +214,7 @@ export function Bars({
       <View style={[s.bars, { height }]}>
         {target ? (
           <View style={[s.targetLine, { bottom: (target / max) * height }]}>
-            <Text style={s.targetText}>Goal {format(target)}</Text>
+            <Text style={s.targetText}>{format(target)}</Text>
           </View>
         ) : null}
         {values.map((v, i) => {
@@ -199,31 +224,37 @@ export function Bars({
               <View
                 style={{
                   height: Math.max(2, (v / max) * height),
-                  backgroundColor: last ? colors.lime : target && v >= target ? color : '#BDBAB0',
-                  borderRadius: dense ? 3 : 8,
-                  width: '100%',
+                  backgroundColor: last ? colors.lime : target && v >= target ? color : tone.stone,
+                  borderRadius: 2,
+                  width: dense ? '70%' : 12,
                 }}
               />
             </View>
           );
         })}
       </View>
-      <View style={s.barLabels}>
-        {labels.map((l, i) => (
-          <Text key={i} style={[s.barLabel, dense && { fontSize: 9 }]} numberOfLines={1}>
-            {dense && i % 5 !== 0 && i !== labels.length - 1 ? '' : l}
-          </Text>
-        ))}
-      </View>
+      <AxisLabels labels={labels} dense={dense} />
     </View>
   );
 }
 
-// Eaten vs burned per day, as paired bars.
+function AxisLabels({ labels, dense }: { labels: string[]; dense: boolean }) {
+  return (
+    <View style={s.barLabels}>
+      {labels.map((l, i) => (
+        <Text key={i} style={[s.barLabel, dense && { fontSize: 9 }]} numberOfLines={1}>
+          {dense && i % 5 !== 0 && i !== labels.length - 1 ? '' : l}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+// Eaten vs burned per day, as paired slim bars.
 export function PairBars({
   pairs,
   labels,
-  height = 120,
+  height = 110,
 }: {
   pairs: { a: number; b: number }[];
   labels: string[];
@@ -231,26 +262,21 @@ export function PairBars({
 }) {
   const max = Math.max(1, ...pairs.flatMap((p) => [p.a, p.b])) * 1.05;
   const dense = pairs.length > 12;
+  const w = dense ? '35%' : 6;
   return (
     <View>
-      <View style={[s.bars, { height, gap: dense ? 2 : 8 }]}>
+      <View style={[s.bars, { height }]}>
         {pairs.map((p, i) => (
-          <View key={i} style={[s.barCol, { flexDirection: 'row', gap: 2 }]}>
-            <View style={{ flex: 1, height: Math.max(2, (p.a / max) * height), backgroundColor: colors.ink, borderRadius: 4 }} />
-            <View style={{ flex: 1, height: Math.max(2, (p.b / max) * height), backgroundColor: colors.lime, borderRadius: 4 }} />
+          <View key={i} style={[s.barCol, { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', gap: 2 }]}>
+            <View style={{ width: w, height: Math.max(2, (p.a / max) * height), backgroundColor: colors.ink, borderRadius: 2 }} />
+            <View style={{ width: w, height: Math.max(2, (p.b / max) * height), backgroundColor: '#C9E35A', borderRadius: 2 }} />
           </View>
         ))}
       </View>
-      <View style={s.barLabels}>
-        {labels.map((l, i) => (
-          <Text key={i} style={[s.barLabel, dense && { fontSize: 9 }]} numberOfLines={1}>
-            {dense && i % 5 !== 0 && i !== labels.length - 1 ? '' : l}
-          </Text>
-        ))}
-      </View>
+      <AxisLabels labels={labels} dense={dense} />
       <View style={s.legend}>
         <Legend color={colors.ink} label="Eaten" />
-        <Legend color={colors.lime} label="Burned" />
+        <Legend color="#C9E35A" label="Burned" />
       </View>
     </View>
   );
@@ -259,12 +285,13 @@ export function PairBars({
 function Legend({ color, label }: { color: string; label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: color }} />
+      <View style={{ width: 8, height: 8, borderRadius: 1, backgroundColor: color }} />
       <Text style={s.small}>{label}</Text>
     </View>
   );
 }
 
+// Underlined text tabs.
 export function Segmented<T extends string>({
   options,
   value,
@@ -305,7 +332,7 @@ export function Chip({
   selected?: boolean;
 }) {
   const bg = {
-    neutral: selected ? colors.ink : colors.white,
+    neutral: selected ? colors.ink : 'transparent',
     good: tone.goodBg,
     warn: tone.warnBg,
     bad: tone.badBg,
@@ -334,6 +361,46 @@ export function Chip({
   );
 }
 
+// Square, solid button (the reference app's style) for the demo.
+export function DemoButton({
+  title,
+  onPress,
+  variant = 'dark',
+  disabled,
+  style,
+}: {
+  title: string;
+  onPress: () => void;
+  variant?: 'dark' | 'outline' | 'lime';
+  disabled?: boolean;
+  style?: ViewStyle;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        s.button,
+        variant === 'outline' && s.buttonOutline,
+        variant === 'lime' && { backgroundColor: colors.lime },
+        (pressed || disabled) && { opacity: 0.55 },
+        style,
+      ]}>
+      <Text style={[s.buttonText, variant !== 'dark' && { color: colors.ink }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
+// A text action with a chevron, like "View all ›".
+export function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} hitSlop={8}>
+      <Text style={s.textLink}>{label}  ›</Text>
+    </Pressable>
+  );
+}
+
 export function Avatar({ name, size = 40, lime }: { name: string; size?: number; lime?: boolean }) {
   const initials = name
     .split(' ')
@@ -346,11 +413,11 @@ export function Avatar({ name, size = 40, lime }: { name: string; size?: number;
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: lime ? colors.lime : colors.ink,
+        backgroundColor: lime ? colors.lime : tone.stone,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Text style={{ fontFamily: fonts.bold, fontSize: size * 0.36, color: lime ? colors.ink : colors.white }}>
+      <Text style={{ fontFamily: fonts.semibold, fontSize: size * 0.34, color: colors.ink }}>
         {initials}
       </Text>
     </View>
@@ -368,7 +435,7 @@ export function Row({
 }) {
   const content = <View style={[s.row, style]}>{children}</View>;
   return onPress ? (
-    <Pressable onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.7 }}>
+    <Pressable onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.6 }}>
       {content}
     </Pressable>
   ) : (
@@ -392,6 +459,7 @@ export function Sheet({
       <View style={s.sheetBackdrop}>
         <Pressable style={{ flex: 1 }} onPress={onClose} />
         <View style={s.sheet}>
+          <View style={s.sheetHandle} />
           <View style={s.sheetHeader}>
             <Text style={s.sheetTitle}>{title}</Text>
             <Pressable onPress={onClose} hitSlop={10}>
@@ -423,116 +491,88 @@ export const fmt = {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { padding: 20, gap: 14, paddingBottom: 40, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  content: { padding: 22, gap: 18, paddingBottom: 48, width: '100%', maxWidth: 720, alignSelf: 'center' },
   roleBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+    gap: 12,
+    paddingHorizontal: 22,
+    paddingVertical: 12,
     backgroundColor: colors.paper,
   },
-  roleBadge: { backgroundColor: colors.ink, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  roleBadgeText: { fontFamily: fonts.bold, fontSize: 11, color: colors.lime, letterSpacing: 0.6 },
-  roleName: { flex: 1, fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
-  switch: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink, textDecorationLine: 'underline' },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 4 },
-  back: { fontFamily: fonts.semibold, fontSize: 15, color: colors.muted, marginBottom: 6 },
-  eyebrow: {
+  wordmark: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 3.2, color: colors.ink },
+  roleName: { flex: 1, fontFamily: fonts.medium, fontSize: 12, color: colors.muted },
+  switch: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink, textDecorationLine: 'underline' },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 6 },
+  back: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted, marginBottom: 4 },
+  label: {
     fontFamily: fonts.semibold,
-    fontSize: 12,
-    letterSpacing: 1.2,
+    fontSize: 11,
+    letterSpacing: 1.8,
     textTransform: 'uppercase',
     color: colors.muted,
   },
-  title: { fontFamily: fonts.extrabold, fontSize: 30, lineHeight: 36, color: colors.ink, letterSpacing: -0.5 },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
-  sectionTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.ink },
-  panel: {
-    backgroundColor: colors.white,
-    borderRadius: 24,
-    padding: 18,
-    gap: 12,
-    borderWidth: 1,
-    borderColor: colors.line,
+  title: { fontFamily: fonts.light, fontSize: 38, lineHeight: 44, color: colors.ink, letterSpacing: -1 },
+  sectionRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 14 },
+  sectionTitle: { fontFamily: fonts.regular, fontSize: 22, color: colors.ink, letterSpacing: -0.4 },
+  panel: { backgroundColor: colors.white, borderRadius: radius, padding: 20, gap: 14 },
+  panelAccent: { backgroundColor: tone.soft },
+  panelDark: { backgroundColor: colors.ink },
+  big: { fontFamily: fonts.light, color: colors.ink, letterSpacing: -1.5 },
+  bigUnit: { fontFamily: fonts.regular, fontSize: 14, letterSpacing: 0 },
+  stat: { flex: 1, minWidth: 96, backgroundColor: colors.white, borderRadius: radius, padding: 16, gap: 6 },
+  statSub: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
+  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, position: 'relative' },
+  barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
+  barLabels: { flexDirection: 'row', gap: 4, marginTop: 8 },
+  barLabel: { flex: 1, textAlign: 'center', fontFamily: fonts.medium, fontSize: 10, color: colors.muted, letterSpacing: 0.5 },
+  targetLine: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1, borderStyle: 'dashed', borderColor: '#B9B6AE', zIndex: 1 },
+  targetText: { position: 'absolute', right: 0, top: -15, fontFamily: fonts.medium, fontSize: 10, color: colors.muted },
+  legend: { flexDirection: 'row', gap: 16, marginTop: 10 },
+  small: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted, lineHeight: 19 },
+  strong: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  segmented: { flexDirection: 'row', gap: 22, borderBottomWidth: 1, borderBottomColor: colors.line },
+  segment: { paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
+  segmentOn: { borderBottomColor: colors.ink },
+  segmentText: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
+  segmentTextOn: { color: colors.ink, fontFamily: fonts.semibold },
+  chip: { borderRadius: 3, paddingHorizontal: 9, paddingVertical: 5, alignSelf: 'flex-start' },
+  chipBorder: { borderWidth: 1, borderColor: '#D5D2CA' },
+  chipText: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.4 },
+  button: {
+    minHeight: 50,
+    borderRadius: 2,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.ink,
   },
-  panelAccent: { backgroundColor: colors.lime, borderColor: colors.lime },
-  panelDark: { backgroundColor: colors.ink, borderColor: colors.ink },
-  stat: {
-    flex: 1,
-    minWidth: 96,
-    backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 14,
-    gap: 4,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  statLabel: { fontFamily: fonts.semibold, fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  statValue: { fontFamily: fonts.extrabold, fontSize: 26, color: colors.ink, letterSpacing: -0.5 },
-  statUnit: { fontFamily: fonts.semibold, fontSize: 14, color: colors.muted },
-  statSub: { fontFamily: fonts.medium, fontSize: 12, color: colors.muted },
-  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, position: 'relative' },
-  barCol: { flex: 1, alignItems: 'flex-end', justifyContent: 'flex-end', height: '100%' },
-  barLabels: { flexDirection: 'row', gap: 6, marginTop: 6 },
-  barLabel: { flex: 1, textAlign: 'center', fontFamily: fonts.medium, fontSize: 11, color: colors.muted },
-  targetLine: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    borderTopWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.muted,
-    zIndex: 1,
-  },
-  targetText: {
-    position: 'absolute',
-    right: 0,
-    top: -16,
-    fontFamily: fonts.semibold,
-    fontSize: 10,
-    color: colors.muted,
-  },
-  legend: { flexDirection: 'row', gap: 16, marginTop: 8 },
-  small: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted, lineHeight: 18 },
-  strong: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
-  segmented: {
-    flexDirection: 'row',
-    backgroundColor: tone.soft,
-    borderRadius: 999,
-    padding: 4,
-    gap: 4,
-  },
-  segment: { flex: 1, paddingVertical: 9, borderRadius: 999, alignItems: 'center' },
-  segmentOn: { backgroundColor: colors.ink },
-  segmentText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.muted },
-  segmentTextOn: { color: colors.white },
-  chip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, alignSelf: 'flex-start' },
-  chipBorder: { borderWidth: 1, borderColor: colors.line },
-  chipText: { fontFamily: fonts.semibold, fontSize: 12 },
+  buttonOutline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.ink },
+  buttonText: { fontFamily: fonts.medium, fontSize: 15, color: colors.white, letterSpacing: 0.2 },
+  textLink: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#D5D2CA',
   },
-  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(18,18,18,0.4)' },
+  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(18,18,18,0.35)' },
   sheet: {
     backgroundColor: colors.paper,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    padding: 20,
-    gap: 12,
-    maxHeight: '85%',
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+    padding: 22,
+    paddingTop: 10,
+    gap: 14,
+    maxHeight: '88%',
     width: '100%',
     maxWidth: 720,
     alignSelf: 'center',
   },
+  sheetHandle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: '#D5D2CA', marginBottom: 6 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sheetTitle: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.ink },
-  sheetClose: { fontFamily: fonts.bold, fontSize: 15, color: colors.muted },
+  sheetTitle: { fontFamily: fonts.light, fontSize: 26, color: colors.ink, letterSpacing: -0.6 },
+  sheetClose: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
 });

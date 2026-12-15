@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Button } from '@/components/ui';
 import { colors, fonts } from '@/content/brand';
 
 import { foodById, foods, mealTypes, type Food, type MealType } from '../catalog';
 import { dayOfMonth, formatDay, lastNDays, shortWeekday, todayIST } from '../dates';
 import { mealsFor, mealTotals, summariseDay, useDemo, usePerson } from '../store';
-import { Chip, fmt, Panel, Progress, Row, Sheet, Small, Strong, tone } from '../ui';
+import { BigNumber, Chip, DemoButton, fmt, Label, Panel, Progress, Row, Sheet, Small, Strong, TextLink, tone } from '../ui';
 import { Stepper } from './workouts';
 
 export function NutritionView({ clientId, editable }: { clientId: string; editable?: boolean }) {
@@ -50,19 +49,19 @@ export function NutritionView({ clientId, editable }: { clientId: string; editab
           })}
       </ScrollView>
 
-      <Panel dark>
+      <Panel style={{ gap: 16 }}>
         <View style={styles.between}>
-          <Small style={{ color: '#BDBDB6' }}>{formatDay(day).toUpperCase()}</Small>
+          <Label>{formatDay(day)}</Label>
           <Chip
             label={left >= 0 ? `${fmt.n(left)} kcal left` : `${fmt.n(-left)} kcal over`}
             kind={left >= 0 ? 'lime' : 'warn'}
           />
         </View>
-        <Text style={styles.big}>
-          {fmt.n(sum.eaten)}
-          <Text style={styles.bigUnit}> / {fmt.n(target)} kcal</Text>
-        </Text>
-        <Progress value={sum.eaten} max={target} color={left >= 0 ? colors.lime : '#F5B942'} track="#2B2B2B" />
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+          <BigNumber value={fmt.n(sum.eaten)} size={60} />
+          <Small style={{ marginBottom: 10 }}>/ {fmt.n(target)} kcal</Small>
+        </View>
+        <Progress value={sum.eaten} max={target} color={left >= 0 ? colors.lime : '#E0A030'} />
         <View style={styles.macros}>
           <Macro label="Protein" value={sum.protein} target={proteinTarget} />
           <Macro label="Carbs" value={sum.carbs} target={carbTarget} />
@@ -76,13 +75,14 @@ export function NutritionView({ clientId, editable }: { clientId: string; editab
         return (
           <Panel key={mt.id} style={{ gap: 4 }}>
             <View style={styles.between}>
-              <View>
-                <Strong>{mt.label}</Strong>
-                <Small>
-                  {fmt.n(kcal)} kcal · suggested ~{fmt.n(target * mt.share)}
-                </Small>
+              <View style={{ gap: 4 }}>
+                <Label>{mt.label}</Label>
+                <Text style={styles.mealKcal}>
+                  {fmt.n(kcal)}
+                  <Text style={styles.mealUnit}> / ~{fmt.n(target * mt.share)} kcal</Text>
+                </Text>
               </View>
-              {editable && <Chip label="+ Add" kind="lime" onPress={() => setAdding(mt.id)} />}
+              {editable && <TextLink label="Add" onPress={() => setAdding(mt.id)} />}
             </View>
             {items.length === 0 && <Small style={{ marginTop: 6 }}>Nothing logged.</Small>}
             {items.map((m) => {
@@ -117,12 +117,12 @@ export function NutritionView({ clientId, editable }: { clientId: string; editab
 function Macro({ label, value, target }: { label: string; value: number; target: number }) {
   return (
     <View style={{ flex: 1, gap: 6 }}>
-      <Small style={{ color: '#BDBDB6' }}>{label}</Small>
+      <Label style={{ fontSize: 10 }}>{label}</Label>
       <Text style={styles.macroVal}>
         {Math.round(value)}
         <Text style={styles.macroUnit}> / {target} g</Text>
       </Text>
-      <Progress value={value} max={target} color={colors.white} track="#2B2B2B" height={6} />
+      <Progress value={value} max={target} color={colors.ink} height={3} />
     </View>
   );
 }
@@ -168,14 +168,14 @@ function FoodPicker({
               Protein {fmt.g(picked.protein * servings)} · Carbs {fmt.g(picked.carbs * servings)} · Fat {fmt.g(picked.fat * servings)}
             </Small>
           </Panel>
-          <Button
+          <DemoButton
             title={`Add to ${label}`}
             onPress={() => {
               if (meal) addMeal({ clientId, date: day, meal, foodId: picked.id, servings });
               close();
             }}
           />
-          <Button title="Back to search" variant="ghost" onPress={() => setPicked(null)} />
+          <DemoButton title="Back to search" variant="outline" onPress={() => setPicked(null)} />
         </>
       ) : (
         <>
@@ -215,27 +215,20 @@ function FoodPicker({
 
 const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  dayPill: {
-    width: 52,
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: 18,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    gap: 2,
-  },
-  dayPillOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  dayName: { fontFamily: fonts.medium, fontSize: 11, color: colors.muted },
-  dayNum: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink },
+  dayPill: { width: 46, alignItems: 'center', paddingVertical: 10, borderRadius: 4, gap: 4 },
+  dayPillOn: { backgroundColor: colors.ink },
+  dayName: { fontFamily: fonts.semibold, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', color: colors.muted },
+  dayNum: { fontFamily: fonts.light, fontSize: 22, color: colors.ink },
+  mealKcal: { fontFamily: fonts.light, fontSize: 24, color: colors.ink, letterSpacing: -0.5 },
+  mealUnit: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted, letterSpacing: 0 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: tone.soft, marginTop: 2 },
   big: { fontFamily: fonts.extrabold, fontSize: 40, color: colors.white, letterSpacing: -1 },
   bigUnit: { fontFamily: fonts.semibold, fontSize: 16, color: '#BDBDB6', letterSpacing: 0 },
   macros: { flexDirection: 'row', gap: 14, marginTop: 4 },
-  macroVal: { fontFamily: fonts.bold, fontSize: 16, color: colors.white },
-  macroUnit: { fontFamily: fonts.medium, fontSize: 12, color: '#BDBDB6' },
-  food: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  kcal: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  macroVal: { fontFamily: fonts.light, fontSize: 20, color: colors.ink },
+  macroUnit: { fontFamily: fonts.regular, fontSize: 11, color: colors.muted },
+  food: { fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
+  kcal: { fontFamily: fonts.light, fontSize: 18, color: colors.ink },
   remove: { fontFamily: fonts.bold, fontSize: 20, color: colors.muted, paddingHorizontal: 4 },
   search: {
     fontFamily: fonts.regular,
@@ -243,7 +236,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 14,
+    borderRadius: 2,
     paddingHorizontal: 16,
     paddingVertical: 12,
     color: colors.ink,

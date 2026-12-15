@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Button } from '@/components/ui';
 import { colors, fonts } from '@/content/brand';
 
 import { exerciseById, exercises, muscleGroups, type Exercise, type MuscleGroup } from '../catalog';
@@ -17,7 +16,7 @@ import {
 } from '../dates';
 import type { WorkoutEntry } from '../seed';
 import { useDemo } from '../store';
-import { Chip, fmt, Panel, Row, Segmented, SectionTitle, Sheet, Small, Strong, tone } from '../ui';
+import { Chip, DemoButton, fmt, Label, Panel, Row, Segmented, SectionTitle, Sheet, Small, Strong, TextLink, tone } from '../ui';
 
 export function WorkoutsView({ clientId, editable }: { clientId: string; editable?: boolean }) {
   const { data } = useDemo();
@@ -76,19 +75,16 @@ export function WorkoutsView({ clientId, editable }: { clientId: string; editabl
 
           <SectionTitle
             action={
-              editable ? <Chip label="+ Add exercise" kind="lime" onPress={() => setPicking(true)} /> : undefined
+              editable ? <TextLink label="Add exercise" onPress={() => setPicking(true)} /> : undefined
             }>
             {formatDay(day)}
           </SectionTitle>
 
           {dayEntries.length === 0 ? (
-            <Panel>
-              <Strong>Rest day</Strong>
-              <Small>
-                {editable
-                  ? 'Nothing logged yet. Add an exercise from the library to start.'
-                  : 'No workout logged on this day.'}
-              </Small>
+            <Panel accent>
+              <Label>Nothing logged</Label>
+              <Text style={styles.emptyTitle}>{editable ? 'Ready when you are.' : 'Rest day.'}</Text>
+              {editable && <DemoButton title="Browse exercise library" onPress={() => setPicking(true)} />}
             </Panel>
           ) : (
             dayEntries.map((w) => (
@@ -136,7 +132,7 @@ function ExerciseCard({ entry, editable, onAddSet }: { entry: WorkoutEntry; edit
     <Panel style={{ gap: 8 }}>
       <View style={styles.between}>
         <View style={{ flex: 1 }}>
-          <Strong>{e?.name ?? entry.exerciseId}</Strong>
+          <Text style={styles.exName}>{e?.name ?? entry.exerciseId}</Text>
           <Small>
             {e?.muscle} · {e?.equipment}
           </Small>
@@ -329,7 +325,7 @@ function SetLogger({
       )}
       <Stepper label={minutes ? 'Minutes' : 'Reps'} value={r} step={1} min={1} onChange={setReps} />
       {!minutes && <Stepper label="Weight (kg)" value={w} step={2.5} min={0} onChange={setKg} />}
-      <Button
+      <DemoButton
         title="Save set"
         onPress={() => {
           if (exercise) addWorkoutSet(clientId, day, exercise.id, { reps: r, weightKg: minutes ? 0 : w });
@@ -374,37 +370,36 @@ export function Stepper({
 const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   weekHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  arrow: { fontFamily: fonts.bold, fontSize: 28, color: colors.ink, paddingHorizontal: 8 },
-  week: { flexDirection: 'row', gap: 6 },
+  arrow: { fontFamily: fonts.light, fontSize: 28, color: colors.ink, paddingHorizontal: 8 },
+  exName: { fontFamily: fonts.regular, fontSize: 18, color: colors.ink, letterSpacing: -0.3 },
+  emptyTitle: { fontFamily: fonts.light, fontSize: 26, color: colors.ink, letterSpacing: -0.6 },
+  week: { flexDirection: 'row', gap: 4 },
   dayPill: {
     flex: 1,
     alignItems: 'center',
     paddingVertical: 10,
-    borderRadius: 18,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    gap: 2,
+    borderRadius: 4,
+    gap: 4,
   },
-  dayPillOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  dayName: { fontFamily: fonts.medium, fontSize: 11, color: colors.muted },
-  dayNum: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink },
+  dayPillOn: { backgroundColor: colors.ink },
+  dayName: { fontFamily: fonts.semibold, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', color: colors.muted },
+  dayNum: { fontFamily: fonts.light, fontSize: 22, color: colors.ink },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'transparent', marginTop: 2 },
   remove: { fontFamily: fonts.semibold, fontSize: 13, color: colors.danger },
   setHeader: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.line, paddingBottom: 6 },
   setRow: { flexDirection: 'row' },
-  setCol: { flex: 1, fontFamily: fonts.semibold, fontSize: 12, color: colors.muted, textTransform: 'uppercase' },
-  setVal: { flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  addSet: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink, textDecorationLine: 'underline', marginTop: 4 },
+  setCol: { flex: 1, fontFamily: fonts.semibold, fontSize: 10, letterSpacing: 1.2, color: colors.muted, textTransform: 'uppercase' },
+  setVal: { flex: 1, fontFamily: fonts.light, fontSize: 18, color: colors.ink },
+  addSet: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink, marginTop: 4 },
   histDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: tone.soft },
-  histVol: { width: 64, textAlign: 'right', fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
+  histVol: { width: 64, textAlign: 'right', fontFamily: fonts.light, fontSize: 18, color: colors.ink },
   search: {
     fontFamily: fonts.regular,
     fontSize: 16,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: 14,
+    borderRadius: 2,
     paddingHorizontal: 16,
     paddingVertical: 12,
     color: colors.ink,
@@ -418,20 +413,20 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   itemName: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  plus: { fontFamily: fonts.bold, fontSize: 22, color: colors.ink, paddingHorizontal: 6 },
+  plus: { fontFamily: fonts.light, fontSize: 26, color: colors.ink, paddingHorizontal: 6 },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  stepLabel: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  stepLabel: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   stepControls: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   stepBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 2,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepBtnText: { fontFamily: fonts.bold, fontSize: 22, color: colors.ink },
-  stepValue: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.ink, minWidth: 60, textAlign: 'center' },
+  stepBtnText: { fontFamily: fonts.light, fontSize: 24, color: colors.ink },
+  stepValue: { fontFamily: fonts.light, fontSize: 28, color: colors.ink, minWidth: 70, textAlign: 'center', letterSpacing: -0.5 },
 });

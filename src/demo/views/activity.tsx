@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/content/brand';
+import { colors, fonts } from '@/content/brand';
 
 import { dayOfMonth, formatTimeIST, lastNDays, shortWeekday, todayIST } from '../dates';
 import { summariseDay, useDemo, usePerson } from '../store';
-import { Bars, Chip, fmt, PairBars, Panel, Progress, Segmented, SectionTitle, Small, Stat, Strong } from '../ui';
+import { Bars, BigNumber, fmt, Label, PairBars, Panel, Progress, Segmented, SectionTitle, Small } from '../ui';
 
 export function ActivityView({ clientId }: { clientId: string }) {
   const { data } = useDemo();
@@ -21,39 +21,36 @@ export function ActivityView({ clientId }: { clientId: string }) {
 
   const days = lastNDays(range === 'week' ? 7 : 30, today);
   const series = days.map((d) => summariseDay(data, client, d));
-  const labels = days.map((d) => (range === 'week' ? shortWeekday(d) : String(dayOfMonth(d))));
-  const avg = (k: 'steps' | 'eaten' | 'burned' | 'net') =>
-    series.reduce((s, x) => s + x[k], 0) / series.length;
+  const labels = days.map((d) => (range === 'week' ? shortWeekday(d).slice(0, 1) : String(dayOfMonth(d))));
+  const avg = (k: 'steps' | 'net') => series.reduce((s, x) => s + x[k], 0) / series.length;
   const goalDays = series.filter((x) => x.steps >= goal).length;
 
   return (
-    <View style={{ gap: 14 }}>
-      <Panel dark>
+    <View style={{ gap: 18 }}>
+      <Panel style={{ gap: 18 }}>
         <View style={styles.between}>
-          <Small style={{ color: '#BDBDB6' }}>STEPS TODAY</Small>
-          <Chip label={`${client.healthSource ?? 'Health Connect'} · ${sync ? formatTimeIST(sync.syncedAt) : '—'}`} kind="lime" />
+          <Label>Steps today</Label>
+          <Small style={{ fontSize: 11 }}>
+            {client.healthSource ?? 'Health Connect'} · {sync ? formatTimeIST(sync.syncedAt) : '—'}
+          </Small>
         </View>
-        <Strong style={styles.bigNumber}>{fmt.n(t.steps)}</Strong>
-        <Progress value={t.steps} max={goal} color={colors.lime} track="#2B2B2B" />
-        <Small style={{ color: '#BDBDB6' }}>
-          {t.steps >= goal ? 'Goal reached. ' : `${fmt.n(goal - t.steps)} to go · `}
-          Goal {fmt.n(goal)}
-        </Small>
-      </Panel>
-
-      <View style={styles.grid}>
-        <Stat label="Burned" value={fmt.n(t.burned)} unit="kcal" sub={`${fmt.n(t.activeKcal)} active + resting (est.)`} />
-        <Stat label="Eaten" value={fmt.n(t.eaten)} unit="kcal" sub={`Target ${fmt.n(target)}`} />
-      </View>
-      <Panel accent>
-        <View style={styles.between}>
-          <View style={{ gap: 2 }}>
-            <Small style={{ color: colors.ink }}>NET BALANCE TODAY</Small>
-            <Strong style={{ fontSize: 28 }}>{t.loggedMeals ? `${fmt.signed(t.net)} kcal` : 'No meals logged'}</Strong>
-          </View>
-          {t.loggedMeals && <Chip label={t.net <= 0 ? 'In deficit' : 'In surplus'} kind="dark" />}
+        <View style={styles.stepsRow}>
+          <BigNumber value={fmt.n(t.steps)} size={60} />
+          <Small style={{ marginBottom: 10 }}>/ {fmt.n(goal)}</Small>
         </View>
-        <Small style={{ color: colors.ink }}>Eaten minus burned. A steady deficit of 300–500 kcal a day supports fat loss.</Small>
+        <Progress value={t.steps} max={goal} color={colors.lime} />
+        <View style={styles.trio}>
+          <Metric label="Burned" value={fmt.n(t.burned)} unit="kcal" />
+          <View style={styles.vr} />
+          <Metric label="Eaten" value={fmt.n(t.eaten)} unit="kcal" sub={`of ${fmt.n(target)}`} />
+          <View style={styles.vr} />
+          <Metric
+            label="Net"
+            value={t.loggedMeals ? fmt.signed(t.net) : '—'}
+            unit={t.loggedMeals ? 'kcal' : undefined}
+            sub={t.loggedMeals ? (t.net <= 0 ? 'Deficit' : 'Surplus') : 'No meals yet'}
+          />
+        </View>
       </Panel>
 
       <SectionTitle>Trends</SectionTitle>
@@ -67,17 +64,17 @@ export function ActivityView({ clientId }: { clientId: string }) {
       />
       <Panel>
         <View style={styles.between}>
-          <Strong>Steps</Strong>
-          <Small>
-            Avg {fmt.n(avg('steps'))} · goal hit {goalDays}/{days.length} days
+          <Label>Steps</Label>
+          <Small style={{ fontSize: 12 }}>
+            Avg {fmt.n(avg('steps'))} · goal {goalDays}/{days.length} days
           </Small>
         </View>
         <Bars values={series.map((x) => x.steps)} labels={labels} target={goal} format={fmt.k} />
       </Panel>
       <Panel>
         <View style={styles.between}>
-          <Strong>Calories in vs out</Strong>
-          <Small>Avg net {fmt.signed(avg('net'))} kcal</Small>
+          <Label>Calories in and out</Label>
+          <Small style={{ fontSize: 12 }}>Avg net {fmt.signed(avg('net'))} kcal</Small>
         </View>
         <PairBars pairs={series.map((x) => ({ a: x.eaten, b: x.burned }))} labels={labels} />
       </Panel>
@@ -85,8 +82,24 @@ export function ActivityView({ clientId }: { clientId: string }) {
   );
 }
 
+function Metric({ label, value, unit, sub }: { label: string; value: string; unit?: string; sub?: string }) {
+  return (
+    <View style={{ flex: 1, gap: 4 }}>
+      <Label style={{ fontSize: 10 }}>{label}</Label>
+      <Text style={styles.metric}>
+        {value}
+        {unit ? <Text style={styles.metricUnit}> {unit}</Text> : null}
+      </Text>
+      {sub ? <Small style={{ fontSize: 11 }}>{sub}</Small> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  grid: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
-  bigNumber: { fontSize: 44, color: colors.white, letterSpacing: -1 },
+  stepsRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  trio: { flexDirection: 'row', gap: 14, paddingTop: 4 },
+  vr: { width: StyleSheet.hairlineWidth, backgroundColor: '#D5D2CA' },
+  metric: { fontFamily: fonts.light, fontSize: 22, color: colors.ink, letterSpacing: -0.5 },
+  metricUnit: { fontFamily: fonts.regular, fontSize: 11, color: colors.muted, letterSpacing: 0 },
 });
