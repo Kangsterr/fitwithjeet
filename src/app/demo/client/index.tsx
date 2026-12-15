@@ -25,9 +25,9 @@ export default function ClientToday() {
     <DemoScreen eyebrow={formatDay(today)} title={`Hello, ${viewer.name.split(' ')[0]}`}>
       <View style={styles.hero}>
         <Image
-          source={require('@/assets/images/jeet.jpg')}
+          source={require('@/assets/images/hero-run.jpg')}
           contentFit="cover"
-          contentPosition="top"
+          contentPosition="bottom"
           style={StyleSheet.absoluteFill}
         />
         <View style={styles.heroShade}>

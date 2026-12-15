@@ -1,45 +1,108 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback } from 'react';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Body, Button, Eyebrow, Screen } from '@/components/ui';
-import { brand, colors, fonts } from '@/content/brand';
+import { colors, fonts } from '@/content/brand';
 
+// Full-bleed photo welcome. The photo's dark top holds the headline, and a
+// bottom fade is baked into welcome-bg.jpg so the buttons stay readable.
 export default function Welcome() {
+  const { height } = useWindowDimensions();
+  // Light status bar only while this dark screen is in front.
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('dark');
+    }, []),
+  );
   return (
-    <Screen>
-      <Text style={styles.wordmark}>FITWITHJEET</Text>
-      <View style={styles.photo}>
-        <Image
-          source={require('@/assets/images/jeet.jpg')}
-          contentFit="cover"
-          contentPosition="top"
-          style={StyleSheet.absoluteFill}
-        />
-      </View>
-      <View style={styles.copy}>
-        <Eyebrow>{brand.instagramHandle} · 90-day coaching</Eyebrow>
-        <Text style={styles.title}>
-          Your healthiest <Text style={styles.highlight}> 90 days </Text> start here.
+    <View style={styles.root}>
+      <Image
+        source={require('@/assets/images/welcome-bg.jpg')}
+        contentFit="cover"
+        contentPosition="center"
+        style={StyleSheet.absoluteFill}
+      />
+      <SafeAreaView style={styles.safe}>
+        <Text style={styles.wordmark}>
+          FITWITHJEET<Text style={styles.dot}>.</Text>
         </Text>
-        <Body muted>{brand.tagline}</Body>
-      </View>
-      <View style={styles.actions}>
-        <Button title="Create an account" onPress={() => router.push('/sign-up')} />
-        <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
-        <Button title="Explore the demo" variant="secondary" onPress={() => router.push('/demo')} />
-        <Text style={styles.footer}>Coaching by {brand.coach}, MNU certified nutritionist</Text>
-      </View>
-    </Screen>
+        <View style={[styles.copy, { marginTop: height < 700 ? 24 : height * 0.12 }]}>
+            <Text style={styles.headline}>
+              Your healthiest{'\n'}
+              <Text style={styles.lime}>90 days</Text>
+              {'\n'}start here.
+            </Text>
+          <Text style={styles.sub}>Coached by an MNU certified nutritionist</Text>
+        </View>
+        <View style={styles.actions}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/sign-up')}
+              style={({ pressed }) => [styles.btn, styles.primary, pressed && styles.pressed]}>
+              <Text style={[styles.btnText, { color: colors.ink }]}>Create an account</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/sign-in')}
+              style={({ pressed }) => [styles.btn, styles.outline, pressed && styles.pressed]}>
+              <Text style={[styles.btnText, { color: colors.white }]}>Sign in</Text>
+            </Pressable>
+            <Pressable accessibilityRole="link" onPress={() => router.push('/demo')} hitSlop={10}>
+              <Text style={styles.demo}>Explore the demo</Text>
+            </Pressable>
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wordmark: { fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 3.2, color: colors.ink, textAlign: 'center' },
-  photo: { height: 260, borderRadius: 6, overflow: 'hidden', backgroundColor: '#3A3A3A' },
-  copy: { gap: 10, marginTop: 4 },
-  title: { fontFamily: fonts.light, fontSize: 32, lineHeight: 40, color: colors.ink, letterSpacing: -0.8 },
-  highlight: { backgroundColor: colors.lime },
-  actions: { gap: 10, marginTop: 8 },
-  footer: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 4 },
+  root: { flex: 1, backgroundColor: colors.ink },
+  safe: { flex: 1, paddingHorizontal: 28, paddingBottom: 24 },
+  wordmark: {
+    marginTop: 36,
+    textAlign: 'center',
+    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: 15,
+    letterSpacing: 6,
+  },
+  dot: { color: colors.lime },
+  copy: { gap: 14, alignItems: 'center' },
+  headline: {
+    textAlign: 'center',
+    color: colors.white,
+    fontFamily: fonts.extrabold,
+    fontSize: 36,
+    lineHeight: 39,
+    letterSpacing: -0.5,
+    textTransform: 'uppercase',
+  },
+  lime: { color: colors.lime },
+  sub: {
+    textAlign: 'center',
+    color: 'rgba(255,255,255,0.85)',
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+  },
+  actions: { gap: 12, paddingHorizontal: 22, marginTop: 'auto' },
+  btn: { minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 2 },
+  primary: { backgroundColor: colors.lime },
+  outline: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
+  pressed: { opacity: 0.8 },
+  btnText: { fontFamily: fonts.semibold, fontSize: 15 },
+  demo: {
+    textAlign: 'center',
+    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    textDecorationLine: 'underline',
+    marginTop: 4,
+  },
 });
