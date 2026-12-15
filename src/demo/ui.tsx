@@ -3,6 +3,7 @@
 // hairline dividers; lime only as a small accent. Colours stay FitWithJeet's.
 import { Image, type ImageContentPosition, type ImageSource } from 'expo-image';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import {
   Modal,
@@ -492,7 +493,7 @@ export const fmt = {
 
 const s = StyleSheet.create({
   photoHeader: { height: 240, borderRadius: 6, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: '#2A2A2A' },
-  photoFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '75%' },
+  photoFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '80%' },
   photoShade: { padding: 20, gap: 6 },
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { padding: 22, gap: 18, paddingBottom: 48, width: '100%', maxWidth: 720, alignSelf: 'center' },
@@ -581,8 +582,6 @@ const s = StyleSheet.create({
   sheetClose: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
 });
 
-const FADE = Array.from({ length: 24 }, (_, i) => +(Math.pow((i + 1) / 24, 1.6) * 0.72).toFixed(3));
-
 /** Full-width photo banner with the screen title over a bottom shade. */
 export function PhotoHeader({
   source,
@@ -598,12 +597,12 @@ export function PhotoHeader({
   return (
     <View style={s.photoHeader}>
       <Image source={source} contentFit="cover" contentPosition={position} style={StyleSheet.absoluteFill} />
-      {/* Soft fade from clear to dark, built from thin bands so it works on every platform. */}
-      <View style={s.photoFade} pointerEvents="none">
-        {FADE.map((o, i) => (
-          <View key={i} style={{ flex: 1, backgroundColor: `rgba(18,18,18,${o})` }} />
-        ))}
-      </View>
+      <LinearGradient
+        colors={['rgba(18,18,18,0)', 'rgba(18,18,18,0.45)', 'rgba(18,18,18,0.78)']}
+        locations={[0, 0.45, 1]}
+        style={s.photoFade}
+        pointerEvents="none"
+      />
       <View style={s.photoShade}>
         <Label style={{ color: '#E9E6DF' }}>{eyebrow}</Label>
         <Text style={[s.title, { color: colors.white }]}>{title}</Text>
