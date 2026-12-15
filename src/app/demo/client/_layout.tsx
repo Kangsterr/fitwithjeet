@@ -1,52 +1,54 @@
-import { Redirect } from 'expo-router';
-import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
-import type { ComponentProps } from 'react';
+import { Redirect, router, Slot, usePathname, type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts } from '@/content/brand';
 import { useDemo } from '@/demo/store';
 
-const tabs = [
-  { name: 'index', href: '/demo/client', label: 'Today' },
-  { name: 'workouts', href: '/demo/client/workouts', label: 'Workouts' },
-  { name: 'nutrition', href: '/demo/client/nutrition', label: 'Food' },
-  { name: 'leaderboard', href: '/demo/client/leaderboard', label: 'Steps' },
-  { name: 'profile', href: '/demo/client/profile', label: 'Profile' },
-] as const;
+const tabs: { href: Href; path: string; label: string }[] = [
+  { href: '/demo/client', path: '/demo/client', label: 'Today' },
+  { href: '/demo/client/workouts', path: '/demo/client/workouts', label: 'Workouts' },
+  { href: '/demo/client/nutrition', path: '/demo/client/nutrition', label: 'Food' },
+  { href: '/demo/client/leaderboard', path: '/demo/client/leaderboard', label: 'Steps' },
+  { href: '/demo/client/profile', path: '/demo/client/profile', label: 'Profile' },
+];
 
+// A plain bottom bar under a Slot. It lays out the same on iOS, Android and
+// web (the headless tab slot pushed the bar off screen on phones).
 export default function ClientTabs() {
   const { viewer } = useDemo();
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
   if (viewer?.role !== 'client') return <Redirect href="/demo" />;
   return (
-    <Tabs style={{ flex: 1 }}>
-      <TabSlot />
-      <TabList style={StyleSheet.flatten([styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }])}>
-        {tabs.map((t) => (
-          <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
-            <TabButton label={t.label} />
-          </TabTrigger>
-        ))}
-      </TabList>
-    </Tabs>
-  );
-}
-
-type TabButtonProps = ComponentProps<typeof Pressable> & { label: string; isFocused?: boolean };
-
-// React 19 passes ref as a normal prop, so no forwardRef is needed.
-function TabButton({ label, isFocused, ...props }: TabButtonProps) {
-  return (
-    <Pressable {...props} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: isFocused }}>
-      <View style={[styles.pill, isFocused && styles.pillOn]}>
-        <Text style={[styles.label, isFocused && styles.labelOn]}>{label}</Text>
+    <View style={styles.root}>
+      <View style={styles.body}>
+        <Slot />
       </View>
-    </Pressable>
+      <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+        {tabs.map((t) => {
+          const focused = pathname === t.path;
+          return (
+            <Pressable
+              key={t.path}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              onPress={() => !focused && router.replace(t.href)}
+              style={styles.tab}>
+              <View style={[styles.pill, focused && styles.pillOn]}>
+                <Text style={[styles.label, focused && styles.labelOn]}>{t.label}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.paper },
+  body: { flex: 1 },
   bar: {
     flexDirection: 'row',
     backgroundColor: colors.white,
