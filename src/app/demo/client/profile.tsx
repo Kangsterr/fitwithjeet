@@ -55,7 +55,7 @@ export default function Profile() {
       <Panel>
         <Stepper label="Calories (kcal)" value={me.kcalTarget ?? 1600} step={50} min={1000} onChange={(v) => updateClient(me.id, { kcalTarget: v })} format={fmt.n} />
         <Stepper label="Steps" value={me.stepGoal ?? 8000} step={500} min={2000} onChange={(v) => updateClient(me.id, { stepGoal: v })} format={fmt.n} />
-        <Small>Your coach usually sets these. Changes show on Today and Food right away.</Small>
+        <Small>Your coach usually sets these. Changes show on Today and Meals right away.</Small>
       </Panel>
 
       <SectionTitle>Health apps</SectionTitle>
