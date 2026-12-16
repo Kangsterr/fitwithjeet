@@ -5,7 +5,7 @@ import { colors, fonts } from '@/content/brand';
 
 import { dayOfMonth, formatTimeIST, lastNDays, shortWeekday, todayIST } from '../dates';
 import { summariseDay, useDemo, usePerson } from '../store';
-import { Bars, BigNumber, fmt, Label, PairBars, Panel, Progress, Segmented, SectionTitle, Small } from '../ui';
+import { Bars, BigNumber, fmt, Label, Panel, Progress, Segmented, SectionTitle, Small } from '../ui';
 
 export function ActivityView({ clientId }: { clientId: string }) {
   const { data } = useDemo();
@@ -23,6 +23,8 @@ export function ActivityView({ clientId }: { clientId: string }) {
   const series = days.map((d) => summariseDay(data, client, d));
   const labels = days.map((d) => (range === 'week' ? shortWeekday(d).slice(0, 1) : String(dayOfMonth(d))));
   const avg = (k: 'steps' | 'net') => series.reduce((s, x) => s + x[k], 0) / series.length;
+  const logged = series.filter((x) => x.loggedMeals);
+  const avgEaten = logged.length ? logged.reduce((s, x) => s + x.eaten, 0) / logged.length : 0;
   const goalDays = series.filter((x) => x.steps >= goal).length;
 
   return (
@@ -73,10 +75,12 @@ export function ActivityView({ clientId }: { clientId: string }) {
       </Panel>
       <Panel>
         <View style={styles.between}>
-          <Label>Calories in and out</Label>
-          <Small style={{ fontSize: 12 }}>Avg net {fmt.signed(avg('net'))} kcal</Small>
+          <Label>Calories in</Label>
+          <Small style={{ fontSize: 12 }}>
+            Avg {fmt.n(avgEaten)} · target {fmt.n(target)} kcal
+          </Small>
         </View>
-        <PairBars pairs={series.map((x) => ({ a: x.eaten, b: x.burned }))} labels={labels} />
+        <Bars values={series.map((x) => x.eaten)} labels={labels} target={target} format={fmt.k} uniform />
       </Panel>
     </View>
   );

@@ -200,6 +200,7 @@ export function Bars({
   height = 110,
   format = (v) => String(v),
   color = colors.ink,
+  uniform = false,
 }: {
   values: number[];
   labels: string[];
@@ -208,6 +209,8 @@ export function Bars({
   height?: number;
   format?: (v: number) => string;
   color?: string;
+  /** Colour every bar the same instead of greying bars below the target. */
+  uniform?: boolean;
 }) {
   const max = Math.max(1, target ?? 0, ...values) * 1.1;
   const dense = values.length > 12;
@@ -226,9 +229,9 @@ export function Bars({
               <View
                 style={{
                   height: Math.max(2, (v / max) * height),
-                  backgroundColor: last ? colors.lime : target && v >= target ? color : tone.stone,
+                  backgroundColor: last ? colors.lime : uniform || (target && v >= target) ? color : tone.stone,
                   borderRadius: 2,
-                  width: dense ? '70%' : 12,
+                  width: dense ? '72%' : '62%',
                 }}
               />
             </View>
@@ -243,11 +246,20 @@ export function Bars({
 function AxisLabels({ labels, dense }: { labels: string[]; dense: boolean }) {
   return (
     <View style={s.barLabels}>
-      {labels.map((l, i) => (
-        <Text key={i} style={[s.barLabel, dense && { fontSize: 9 }]} numberOfLines={1}>
-          {dense && i % 5 !== 0 && i !== labels.length - 1 ? '' : l}
-        </Text>
-      ))}
+      {labels.map((l, i) =>
+        dense ? (
+          // Dense columns are narrower than a two-digit label, so let it overflow its column.
+          <View key={i} style={{ flex: 1, alignItems: 'center', overflow: 'visible' }}>
+            {(i % 5 === 0 || i === labels.length - 1) && (
+              <Text style={[s.barLabel, { fontSize: 9, width: 24 }]}>{l}</Text>
+            )}
+          </View>
+        ) : (
+          <Text key={i} style={s.barLabel} numberOfLines={1}>
+            {l}
+          </Text>
+        ),
+      )}
     </View>
   );
 }
